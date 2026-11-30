@@ -629,6 +629,7 @@ function closeCartOutside(event){
   if(event.target.id==="cartOverlay") closeCart();
 }
 
+
 function checkout(){
   if(!cart.length){
     showToast("আপনার ব্যাগ খালি");
@@ -647,28 +648,32 @@ function checkout(){
     return;
   }
 
-  const regularTotal=cart.reduce((sum,item)=>sum+item.regularPrice*item.qty,0);
-  const payable=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
-  const savings=regularTotal-payable;
-
-  let message="নমস্কার, আমি LIVA থেকে অর্ডার করতে চাই।%0A%0A";
+  let message="LIVA | নতুন অর্ডার\n\n";
+  message+="পণ্যের বিবরণ:\n\n";
 
   cart.forEach((item,index)=>{
-    message+=`${index+1}. ${item.name}%0A`;
-    message+=`সাইজ: ${item.size}%0A`;
-    message+=`রং: ${item.color}%0A`;
-    message+=`পরিমাণ: ${item.qty}%0A`;
-    message+=`নিয়মিত মূল্য: ৳${item.regularPrice}%0A`;
-    message+=`ছাড়ের পর মূল্য: ৳${item.price*item.qty}%0A%0A`;
+    message+=`${index+1}. ${item.name}\n`;
+    message+=`সাইজ: ${item.size}\n`;
+    message+=`রং: ${item.color}\n`;
+    message+=`পরিমাণ: ${item.qty}\n`;
+    message+=`পণ্যের মূল্য: ৳${item.price*item.qty}\n\n`;
   });
 
-  message+=`নিয়মিত মোট: ৳${regularTotal}%0A`;
-  message+=`সাশ্রয়: ৳${savings}%0A`;
-  message+=`সর্বমোট: ৳${payable}%0A%0A`;
-  message+="দয়া করে অর্ডারটি নিশ্চিত করুন।";
+  message+="ক্রেতার তথ্য:\n";
+  message+="নাম:\n";
+  message+="মোবাইল নম্বর:\n";
+  message+="বিভাগ:\n";
+  message+="জেলা:\n";
+  message+="উপজেলা:\n";
+  message+="গ্রাম / এলাকা:\n";
+  message+="বাড়ির ঠিকানা ও পরিচিত স্থান:\n\n";
+  message+="ধন্যবাদ LIVA থেকে অর্ডার করার জন্য।";
 
-  window.open(`https://wa.me/${whatsappNumber}?text=${message}`,"_blank");
+  const url=`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+  window.open(url,"_blank");
 }
+
 
 function toggleTheme(){
   document.body.classList.toggle("dark");
