@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIVA | Comfort • Care • Confidence</title>
+
+<style>
+:root{
+  --bg:#fff8f8;
+  --card:#fff;
+  --text:#352b30;
+  --muted:#88777f;
+  --primary:#d85b87;
+  --soft:#ffe8f0;
+  --border:#f0dce4;
+  --shadow:0 5px 22px rgba(100,40,65,.08);
+}
+body.dark{
+  --bg:#211a20;
+  --card:#30252e;
+  --text:#fff0f5;
+  --muted:#c5aeb9;
+  --primary:#f17eaa;
+  --soft:#49313e;
+  --border:#59404e;
+  --shadow:0 5px 22px rgba(0,0,0,.2);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+  transition:background .25s,color .25s;
+}
+button,select,input{font:inherit}
+button{cursor:pointer}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:20;
+  background:var(--card);
+  box-shadow:var(--shadow);
+  padding:12px 5%;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;
+}
+.logo{font-size:27px;font-weight:800;letter-spacing:3px;color:var(--primary)}
+.tagline{font-size:11px;color:var(--muted);letter-spacing:1px}
+.header-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  border:1px solid var(--border);
+  background:var(--soft);color:var(--text);
+  border-radius:12px;padding:9px 12px;
+}
+#bagButton{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  min-width:135px;
+}
+.bag-icon-line{position:relative;font-size:20px}
+#bagCount{
+  position:absolute;top:-8px;right:-12px;
+  background:var(--primary);color:white;
+  min-width:19px;height:19px;border-radius:50%;
+  display:grid;place-items:center;
+  font-size:11px;font-weight:bold;padding:0 4px;
+}
+
+/* Pink bag instruction */
+.bag-label{
+  color:#c43d70;
+  font-size:10px;
+  font-weight:bold;
+  white-space:nowrap;
+  background:#ffe1ec;
+  padding:5px 9px;
+  border-radius:20px;
+  border:1px solid #f8c6d8;
+}
+
+.bag-bounce{animation:bagBounce .55s ease}
+@keyframes bagBounce{
+  0%,100%{transform:scale(1)}
+  25%{transform:scale(1.12) rotate(-7deg)}
+  55%{transform:scale(.95) rotate(7deg)}
+  80%{transform:scale(1.07)}
+}
+.count-pop{animation:countPop .4s ease}
+@keyframes countPop{
+  0%{transform:scale(.5)}
+  65%{transform:scale(1.35)}
+  100%{transform:scale(1)}
+}
+
+/* Hero */
+.hero{text-align:center;padding:38px 15px 25px}
+.hero h1{font-size:30px;margin:0 0 10px}
+.hero p{color:var(--muted);margin:0}
+
+/* Search */
+.search-area{
+  max-width:1100px;margin:0 auto 22px;padding:0 15px;
+  display:grid;grid-template-columns:2fr 1fr;gap:10px;
+}
+.search-area input,.search-area select{
+  width:100%;padding:13px;border:1px solid var(--border);
+  border-radius:12px;background:var(--card);color:var(--text);
+  outline:none;
+}
+
+/* Products */
+.products{
+  max-width:1100px;margin:auto;padding:0 15px 45px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:18px;
+}
+.product{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:17px;overflow:hidden;box-shadow:var(--shadow);
+  transition:transform .2s,border-color .2s;
+}
+.product.added-flash{animation:cardFlash .65s ease}
+@keyframes cardFlash{
+  0%{border-color:var(--primary);transform:scale(1)}
+  40%{border-color:var(--primary);transform:scale(1.025)}
+  100%{border-color:var(--border);transform:scale(1)}
+}
+.product-image{
+  width:100%;aspect-ratio:1/1;object-fit:cover;
+  display:block;background:var(--soft);cursor:zoom-in;
+}
+.product-info{padding:14px}
+.product h3{font-size:17px;margin:0 0 7px}
+.description{font-size:13px;color:var(--muted);min-height:34px}
+.price-area{margin:12px 0;font-size:14px}
+.current-price{font-size:20px;font-weight:bold;color:var(--primary)}
+.old-price{text-decoration:line-through;color:var(--muted);margin-left:7px}
+.discount-line{font-size:12px;color:#218653;margin-top:5px}
+.product select{
+  width:100%;padding:10px;margin:5px 0 10px;
+  border:1px solid var(--border);border-radius:10px;
+  background:var(--bg);color:var(--text);
+}
+.add-btn{
+  width:100%;border:0;border-radius:11px;padding:12px;
+  background:var(--primary);color:white;font-weight:bold;
+  transition:background .2s,transform .15s;
+}
+.add-btn:active{transform:scale(.96)}
+.add-btn.added{background:#25865a}
+.empty-products{
+  grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);
+}
+
+/* Benefits and footer */
+.benefits{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;max-width:1100px;margin:0 auto 35px;padding:0 15px;
+}
+.benefit{
+  background:var(--soft);border-radius:13px;padding:18px 10px;
+  text-align:center;font-size:14px;
+}
+footer{
+  background:var(--card);border-top:1px solid var(--border);
+  text-align:center;padding:25px 15px;color:var(--muted);font-size:13px;
+}
+
+/* Toast */
+#toast{
+  position:fixed;z-index:100;left:50%;bottom:25px;
+  transform:translate(-50%,25px) scale(.9);
+  background:#25865a;color:white;padding:13px 20px;
+  border-radius:30px;box-shadow:0 8px 25px #0003;
+  opacity:0;pointer-events:none;white-space:nowrap;
+  transition:opacity .25s,transform .3s;font-weight:bold;
+}
+#toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+/* Cart */
+.overlay{
+  display:none;position:fixed;inset:0;background:#0008;
+  z-index:40;justify-content:flex-end;
+}
+.overlay.open{display:flex}
+.cart-panel{
+  width:min(470px,100%);height:100%;overflow:auto;
+  background:var(--card);padding:20px;
+  animation:slideIn .28s ease;
+}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.cart-header{
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--border);padding-bottom:13px;
+}
+.cart-header h2{margin:0}
+.close-btn{
+  border:0;background:var(--soft);color:var(--text);
+  border-radius:10px;padding:9px 13px;font-size:18px;
+}
+.cart-item{
+  display:grid;grid-template-columns:75px 1fr;gap:12px;
+  padding:15px 0;border-bottom:1px solid var(--border);
+}
+.cart-item img{
+  width:75px;height:85px;object-fit:cover;border-radius:10px;
+}
+.cart-item h4{margin:0 0 6px}
+.cart-item select{
+  width:100%;padding:8px;margin:6px 0;
+  background:var(--bg);color:var(--text);
+  border:1px solid var(--border);border-radius:8px;
+}
+.qty-row{display:flex;align-items:center;gap:10px;margin-top:6px}
+.qty-btn{
+  width:29px;height:29px;border:0;border-radius:8px;
+  background:var(--soft);color:var(--text);font-weight:bold;
+}
+.remove-btn{
+  border:0;background:transparent;color:#d44;font-size:12px;
+  margin-left:auto;
+}
+.cart-summary{
+  background:var(--soft);padding:15px;border-radius:12px;margin-top:18px;
+}
+.summary-line{display:flex;justify-content:space-between;margin:9px 0}
+.total-line{
+  font-size:19px;font-weight:bold;border-top:1px solid var(--border);
+  padding-top:12px;margin-top:12px;
+}
+.checkout-btn{
+  width:100%;padding:14px;border:0;border-radius:11px;
+  background:#16864d;color:white;font-weight:bold;margin-top:14px;
+}
+.empty-cart{text-align:center;color:var(--muted);padding:35px 10px}
+
+/* Image viewer */
+.image-viewer{
+  display:none;position:fixed;inset:0;z-index:60;
+  background:#000e;align-items:center;justify-content:center;padding:20px;
+}
+.image-viewer.open{display:flex}
+.image-viewer img{
+  max-width:95%;max-height:85vh;object-fit:contain;border-radius:12px;
+}
+.viewer-close{
+  position:absolute;top:20px;right:20px;border:0;
+  background:white;color:#222;border-radius:50%;
+  width:40px;height:40px;font-size:22px;
+}
+
+@media(max-width:800px){
+  .products{grid-template-columns:repeat(2,1fr);gap:12px}
+  .benefits{grid-template-columns:1fr}
+}
+@media(max-width:430px){
+  .hero h1{font-size:24px}
+  .search-area{grid-template-columns:1fr}
+  .product-info{padding:10px}
+  .product h3{font-size:15px}
+  .current-price{font-size:18px}
+  #bagButton{min-width:125px}
+  .bag-label{font-size:9px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">LIVA</div>
+    <div class="tagline">Comfort • Care • Confidence</div>
+  </div>
+
+  <div class="header-actions">
+    <button class="icon-btn" onclick="toggleTheme()" aria-label="থিম পরিবর্তন">🌙</button>
+
+    <button class="icon-btn" id="bagButton" onclick="openCart()" aria-label="অর্ডার করার জন্য ক্লিক করুন">
+      <span class="bag-icon-line">
+        🛍️ <span id="bagCount">0</span>
+      </span>
+      <span class="bag-label">অর্ডার করার জন্য ক্লিক করুন</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>আপনার আরামের ঠিকানা</h1>
+  <p>প্রতিদিনের জন্য আরামদায়ক পছন্দ</p>
+</section>
+
+<section class="search-area">
+  <input id="searchInput" type="search"
+    placeholder="পণ্যের নাম লিখে খুঁজুন..."
+    oninput="renderProducts()">
+
+  <select id="colorFilter" onchange="renderProducts()">
+    <option value="">সব রং</option>
+    <option value="কালো">কালো</option>
+    <option value="সাদা">সাদা</option>
+    <option value="গোলাপি">গোলাপি</option>
+    <option value="স্কিন">স্কিন</option>
+  </select>
+</section>
+
+<main class="products" id="products"></main>
+
+<section class="benefits">
+  <div class="benefit">💗 আরামদায়ক পছন্দ</div>
+  <div class="benefit">📦 অর্ডার করার সহজ ব্যবস্থা</div>
+  <div class="benefit">💬 WhatsApp-এ যোগাযোগ</div>
+</section>
+
+<footer>
+  <strong>LIVA</strong>
+  <p>Comfort • Care • Confidence</p>
+  <p>পণ্য ও অর্ডার সংক্রান্ত তথ্য জানতে আমাদের সঙ্গে যোগাযোগ করুন।</p>
+</footer>
+
+<div id="toast">✓ ব্যাগে যোগ হয়েছে</div>
+
+<div class="overlay" id="cartOverlay" onclick="closeCartOutside(event)">
+  <aside class="cart-panel">
+    <div class="cart-header">
+      <h2>🛍️ আপনার ব্যাগ</h2>
+      <button class="close-btn" onclick="closeCart()">✕</button>
+    </div>
+    <div id="cartItems"></div>
+    <div id="cartSummary"></div>
+  </aside>
+</div>
+
+<div class="image-viewer" id="imageViewer" onclick="closeImageViewer()">
+  <button class="viewer-close" onclick="closeImageViewer()">✕</button>
+  <img id="viewerImage" src="" alt="পণ্যের বড় ছবি">
+</div>
+
+<script>
+const products = [
+  {
+    id:1,
+    name:"Everyday Comfort Bra",
+    description:"প্রতিদিনের ব্যবহারের জন্য আরামদায়ক ডিজাইন।",
+    regularPrice:1000,
+    discountPrice:800,
+    image:"images/product-1.jpg",
+    variants:{
+      "32B":["কালো","সাদা"],
+      "34B":["কালো","গোলাপি","স্কিন"],
+      "36B":["সাদা","স্কিন"]
+    }
+  },
+  {
+    id:2,
+    name:"Soft Cotton Bra",
+    description:"কটন কাপড়ের পণ্য।",
+    regularPrice:750,
+    discountPrice:650,
+    image:"images/product-2.jpg",
+    variants:{
+      "32A":["সাদা","কালো"],
+      "34A":["কালো","গোলাপি"],
+      "36B":["সাদা","স্কিন"]
+    }
+  },
+  {
+    id:3,
+    name:"Classic Comfort Bra",
+    description:"সাধারণ ব্যবহারের জন্য ক্লাসিক ডিজাইন।",
+    regularPrice:550,
+    discountPrice:null,
+    image:"images/product-3.jpg",
+    variants:{
+      "32B":["কালো","সাদা"],
+      "34B":["কালো","সাদা"],
+      "36B":["গোলাপি"]
+    }
+  },
+  {
+    id:4,
+    name:"Seamless Comfort Bra",
+    description:"সিমলেস ডিজাইনের পণ্য।",
+    regularPrice:900,
+    discountPrice:750,
+    image:"images/product-4.jpg",
+    variants:{
+      "32B":["কালো","স্কিন"],
+      "34B":["সাদা","গোলাপি"],
+      "36B":["কালো","সাদা"]
+    }
+  }
+];
+
+let cart=[];
+let toastTimer;
+
+function renderProducts(){
+  const container=document.getElementById("products");
+  const search=document.getElementById("searchInput").value.toLowerCase().trim();
+  const color=document.getElementById("colorFilter").value;
+
+  const filtered=products.filter(product=>{
+    const matchesName=product.name.toLowerCase().includes(search);
+    const allColors=Object.values(product.variants).flat();
+    const matchesColor=!color || allColors.includes(color);
+    return matchesName && matchesColor;
+  });
+
+  if(!filtered.length){
+    container.innerHTML='<div class="empty-products">কোনো পণ্য পাওয়া যায়নি।</div>';
+    return;
+  }
+
+  container.innerHTML=filtered.map(product=>{
+    const sizes=Object.keys(product.variants);
+    const price=product.discountPrice || product.regularPrice;
+    const hasDiscount=product.discountPrice && product.discountPrice<product.regularPrice;
+    const percent=hasDiscount
+      ? Math.round((product.regularPrice-product.discountPrice)/product.regularPrice*100)
+      : 0;
+    const saving=product.regularPrice-price;
+
+    return `
+      <article class="product" id="product-${product.id}">
+        <img class="product-image"
+          src="${product.image}"
+          alt="${product.name}"
+          onclick="openImageViewer('${product.image}')"
+          onerror="this.style.opacity='.25'">
+
+        <div class="product-info">
+          <h3>${product.name}</h3>
+          <div class="description">${product.description}</div>
+
+          <div class="price-area">
+            <div>
+              <span class="current-price">৳${price}</span>
+              ${hasDiscount?`<span class="old-price">৳${product.regularPrice}</span>`:""}
+            </div>
+            ${hasDiscount?`
+              <div class="discount-line">
+                ${percent}% ছাড় · সাশ্রয় ৳${saving}
+              </div>`:""}
+          </div>
+
+          <select id="size-${product.id}">
+            <option value="">সাইজ বেছে নিন</option>
+            ${sizes.map(size=>`<option value="${size}">${size}</option>`).join("")}
+          </select>
+
+          <button class="add-btn" id="add-${product.id}"
+            onclick="addToCart(${product.id})">
+            🛍️ ব্যাগে যোগ করুন
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function addToCart(id){
+  const product=products.find(p=>p.id===id);
+  const size=document.getElementById("size-"+id).value;
+
+  if(!size){
+    showToast("আগে একটি সাইজ বেছে নিন");
+    document.getElementById("size-"+id).focus();
+    return;
+  }
+
+  const existing=cart.find(item=>item.id===id && item.size===size);
+
+  if(existing){
+    existing.qty++;
+  }else{
+    cart.push({
+      id:product.id,
+      name:product.name,
+      image:product.image,
+      size:size,
+      color:"",
+      qty:1,
+      regularPrice:product.regularPrice,
+      price:product.discountPrice || product.regularPrice,
+      colors:product.variants[size]
+    });
+  }
+
+  renderCart();
+  updateBagCount();
+  animateAdded(id);
+  showToast("✓ ব্যাগে যোগ হয়েছে!");
+}
+
+function animateAdded(id){
+  const bag=document.getElementById("bagButton");
+  const count=document.getElementById("bagCount");
+  const button=document.getElementById("add-"+id);
+  const card=document.getElementById("product-"+id);
+
+  bag.classList.remove("bag-bounce");
+  count.classList.remove("count-pop");
+  if(card) card.classList.remove("added-flash");
+  if(button) button.classList.remove("added");
+
+  void bag.offsetWidth;
+
+  bag.classList.add("bag-bounce");
+  count.classList.add("count-pop");
+  if(card) card.classList.add("added-flash");
+
+  if(button){
+    button.classList.add("added");
+    button.textContent="✓ ব্যাগে যোগ হয়েছে";
+    setTimeout(()=>{
+      button.classList.remove("added");
+      button.textContent="🛍️ ব্যাগে যোগ করুন";
+    },1100);
+  }
+
+  setTimeout(()=>{
+    bag.classList.remove("bag-bounce");
+    count.classList.remove("count-pop");
+    if(card) card.classList.remove("added-flash");
+  },700);
+}
+
+function showToast(message){
+  const toast=document.getElementById("toast");
+  toast.textContent=message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove("show"),2100);
+}
+
+function updateBagCount(){
+  const total=cart.reduce((sum,item)=>sum+item.qty,0);
+  document.getElementById("bagCount").textContent=total;
+}
+
+function renderCart(){
+  const container=document.getElementById("cartItems");
+  const summary=document.getElementById("cartSummary");
+
+  if(!cart.length){
+    container.innerHTML='<div class="empty-cart">আপনার ব্যাগ এখন খালি।<br>পছন্দের পণ্য যোগ করুন।</div>';
+    summary.innerHTML="";
+    return;
+  }
+
+  container.innerHTML=cart.map((item,index)=>`
+    <div class="cart-item">
+      <img src="${item.image}" alt="${item.name}">
+      <div>
+        <h4>${item.name}</h4>
+        <div style="font-size:13px;color:var(--muted)">সাইজ: ${item.size}</div>
+        <div style="font-size:14px;color:var(--primary);font-weight:bold">
+          ৳${item.price} × ${item.qty}
+        </div>
+
+        <select onchange="updateCartColor(${index},this.value)">
+          <option value="">রং বেছে নিন</option>
+          ${item.colors.map(color=>`
+            <option value="${color}" ${item.color===color?"selected":""}>${color}</option>
+          `).join("")}
+        </select>
+
+        <div class="qty-row">
+          <button class="qty-btn" onclick="changeQty(${index},-1)">−</button>
+          <strong>${item.qty}</strong>
+          <button class="qty-btn" onclick="changeQty(${index},1)">+</button>
+          <button class="remove-btn" onclick="removeItem(${index})">বাদ দিন</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  const regularTotal=cart.reduce((sum,item)=>sum+item.regularPrice*item.qty,0);
+  const payable=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+  const savings=regularTotal-payable;
+
+  summary.innerHTML=`
+    <div class="cart-summary">
+      <div class="summary-line">
+        <span>নিয়মিত মূল্য</span><strong>৳${regularTotal}</strong>
+      </div>
+      <div class="summary-line">
+        <span>আপনার সাশ্রয়</span>
+        <strong style="color:#25865a">৳${savings}</strong>
+      </div>
+      <div class="summary-line total-line">
+        <span>সর্বমোট</span><strong>৳${payable}</strong>
+      </div>
+      <button class="checkout-btn" onclick="checkout()">
+        WhatsApp-এ অর্ডার করুন
+      </button>
+    </div>
+  `;
+}
+
+function updateCartColor(index,color){
+  cart[index].color=color;
+}
+
+function changeQty(index,change){
+  cart[index].qty+=change;
+  if(cart[index].qty<=0) cart.splice(index,1);
+  renderCart();
+  updateBagCount();
+}
+
+function removeItem(index){
+  cart.splice(index,1);
+  renderCart();
+  updateBagCount();
+}
+
+function openCart(){
+  document.getElementById("cartOverlay").classList.add("open");
+  renderCart();
+}
+function closeCart(){
+  document.getElementById("cartOverlay").classList.remove("open");
+}
+function closeCartOutside(event){
+  if(event.target.id==="cartOverlay") closeCart();
+}
+
+function checkout(){
+  if(!cart.length){
+    showToast("আপনার ব্যাগ খালি");
+    return;
+  }
+
+  if(cart.some(item=>!item.color)){
+    showToast("প্রতিটি পণ্যের রং বেছে নিন");
+    return;
+  }
+
+  const whatsappNumber="8801798925920";
+
+  if(!/^8801\d{9}$/.test(whatsappNumber)){
+    showToast("আগে WhatsApp নম্বর সেট করুন");
+    return;
+  }
+
+  const regularTotal=cart.reduce((sum,item)=>sum+item.regularPrice*item.qty,0);
+  const payable=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+  const savings=regularTotal-payable;
+
+  let message="নমস্কার, আমি LIVA থেকে অর্ডার করতে চাই।%0A%0A";
+
+  cart.forEach((item,index)=>{
+    message+=`${index+1}. ${item.name}%0A`;
+    message+=`সাইজ: ${item.size}%0A`;
+    message+=`রং: ${item.color}%0A`;
+    message+=`পরিমাণ: ${item.qty}%0A`;
+    message+=`নিয়মিত মূল্য: ৳${item.regularPrice}%0A`;
+    message+=`ছাড়ের পর মূল্য: ৳${item.price*item.qty}%0A%0A`;
+  });
+
+  message+=`নিয়মিত মোট: ৳${regularTotal}%0A`;
+  message+=`সাশ্রয়: ৳${savings}%0A`;
+  message+=`সর্বমোট: ৳${payable}%0A%0A`;
+  message+="দয়া করে অর্ডারটি নিশ্চিত করুন।";
+
+  window.open(`https://wa.me/${whatsappNumber}?text=${message}`,"_blank");
+}
+
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+  const dark=document.body.classList.contains("dark");
+  document.querySelector('[onclick="toggleTheme()"]').textContent=dark?"☀️":"🌙";
+}
+
+function openImageViewer(src){
+  document.getElementById("viewerImage").src=src;
+  document.getElementById("imageViewer").classList.add("open");
+}
+function closeImageViewer(){
+  document.getElementById("imageViewer").classList.remove("open");
+}
+
+renderProducts();
+renderCart();
+updateBagCount();
+</script>
+
+</body>
+</html>
