@@ -97,11 +97,17 @@ nav a:hover{color:var(--ink)}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:26px 20px}
 @media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:22px 12px}}
-.pic{position:relative;display:block;width:100%;aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:linear-gradient(150deg,var(--lilac),var(--wash));cursor:zoom-in}
-.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-.pic:hover img{transform:scale(1.05)}
+.pic{position:relative;width:100%;aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:linear-gradient(150deg,var(--lilac),var(--wash))}
+.slides{position:relative;z-index:1;display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slides::-webkit-scrollbar{display:none}
+.slides img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;cursor:zoom-in}
+.dots{position:absolute;z-index:2;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.65);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.dots i.on{width:20px;border-radius:99px;background:#fff}
+.nav{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.85);color:#222;font-size:20px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.nav.l{left:8px}.nav.r{right:8px}
 .fb{position:absolute;inset:0;display:grid;place-items:center;font-family:"Noto Serif Bengali",serif;font-size:64px;font-weight:800;color:var(--rose);opacity:.3}
-.badge{position:absolute;top:12px;left:12px;background:var(--rose);color:var(--rose-ink);font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px}
+.badge{z-index:3;position:absolute;top:12px;left:12px;background:var(--rose);color:var(--rose-ink);font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px}
 .meta{padding:12px 4px 0}
 .meta h3{font-size:17px;line-height:1.35}
 .meta .d{font-size:13px;color:var(--mute);margin:2px 0 6px}
@@ -307,23 +313,24 @@ footer a.btn{margin-top:18px;background:#25d366;color:#06240f}
 <script>
 /* ============ আপনার সেটিংস — শুধু এই অংশ বদলালেই হবে ============ */
 const WHATSAPP = "8801798925920";          // সমস্যা হলে বিকল্প হিসেবে ব্যবহার হবে
-const ORDER_KEY = "293ac72a-f935-486c-a6e9-1554b6254fb2";  // অর্ডার আপনার ইমেইলে আসবে
+const ORDER_KEY = "এখানে-Web3Forms-এর-Access-Key-বসান";  // অর্ডার আপনার ইমেইলে আসবে
 const COLORS = { "কালো":"#1d1d1f", "সাদা":"#ffffff", "গোলাপি":"#f4a6c0", "স্কিন":"#e8c4a8" };
 const PRODUCTS = [
   { id:1, name:"Everyday Comfort Bra", desc:"প্রতিদিনের ব্যবহারের জন্য আরামদায়ক ডিজাইন।",
-    regular:1000, sale:800, image:"images/product-1.jpg",
+    regular:1000, sale:800, images:["images/product-1.jpg","images/product-1-2.jpg"],
     variants:{ "32B":["কালো","সাদা"], "34B":["কালো","গোলাপি","স্কিন"], "36B":["সাদা","স্কিন"] } },
   { id:2, name:"Soft Cotton Bra", desc:"নরম কটন কাপড়ের পণ্য।",
-    regular:750, sale:650, image:"images/product-2.jpg",
+    regular:750, sale:650, images:["images/product-2.jpg","images/product-2-2.jpg"],
     variants:{ "32A":["সাদা","কালো"], "34A":["কালো","গোলাপি"], "36B":["সাদা","স্কিন"] } },
   { id:3, name:"Classic Comfort Bra", desc:"সাধারণ ব্যবহারের জন্য ক্লাসিক ডিজাইন।",
-    regular:550, sale:null, image:"images/product-3.jpg",
+    regular:550, sale:null, images:["images/product-3.jpg","images/product-3-2.jpg"],
     variants:{ "32B":["কালো","সাদা"], "34B":["কালো","সাদা"], "36B":["গোলাপি"] } },
   { id:4, name:"Seamless Comfort Bra", desc:"সিমলেস ডিজাইনের পণ্য।",
-    regular:900, sale:750, image:"images/product-4.jpg",
+    regular:900, sale:750, images:["images/product-4.jpg","images/product-4-2.jpg"],
     variants:{ "32B":["কালো","স্কিন"], "34B":["সাদা","গোলাপি"], "36B":["কালো","সাদা"] } }
 ];
 /* ================================================================== */
+PRODUCTS.forEach(p=>{p.images=p.images||[p.image];p.image=p.images[0];});
 
 const $ = id => document.getElementById(id);
 const bn = n => Number(n).toLocaleString("bn-BD");
@@ -381,10 +388,12 @@ function renderProducts(){
 function cardHTML(p){
   const sel = pick[p.id] || {}, colors = sel.size ? p.variants[sel.size] : [];
   return `<article id="p${p.id}">
-    <button class="pic" data-zoom="${esc(p.image)}" aria-label="${esc(p.name)} বড় করে দেখুন">
-      <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()">
-      <span class="fb">L</span>${off(p) ? `<span class="badge">${bn(off(p))}% ছাড়</span>` : ""}
-    </button>
+    <div class="pic">
+      <span class="fb">L</span>
+      <div class="slides">${p.images.map(src=>`<img src="${esc(src)}" data-zoom="${esc(src)}" alt="${esc(p.name)}" loading="lazy" onerror="imgErr(this)">`).join("")}</div>
+      ${p.images.length>1?`<button class="nav l" data-nav="-1" aria-label="আগের ছবি">‹</button><button class="nav r" data-nav="1" aria-label="পরের ছবি">›</button><div class="dots">${p.images.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}
+      ${off(p) ? `<span class="badge">${bn(off(p))}% ছাড়</span>` : ""}
+    </div>
     <div class="meta">
       <h3>${esc(p.name)}</h3><p class="d">${esc(p.desc)}</p>
       <div class="price"><b>${tk(price(p))}</b>${off(p) ? `<s>${tk(p.regular)}</s><i>সাশ্রয় ${tk(p.regular-price(p))}</i>` : ""}</div>
@@ -396,12 +405,26 @@ function cardHTML(p){
     </div></article>`;
 }
 $("grid").addEventListener("click", e => {
+  const z = e.target.closest("img[data-zoom]");
+  if(z){ $("vimg").src = z.dataset.zoom; $("viewer").classList.add("open"); return; }
   const t = e.target.closest("button"); if(!t) return;
-  if(t.dataset.zoom){ $("vimg").src = t.dataset.zoom; $("viewer").classList.add("open"); return; }
+  if(t.dataset.nav){ const sl = t.closest(".pic").querySelector(".slides"); sl.scrollBy({left:+t.dataset.nav*sl.clientWidth,behavior:"smooth"}); return; }
   if(t.dataset.size){ pick[t.dataset.id] = { size:t.dataset.size, color:null }; return refresh(+t.dataset.id); }
   if(t.dataset.color){ pick[t.dataset.id].color = t.dataset.color; return refresh(+t.dataset.id); }
   if(t.dataset.add) addToCart(+t.dataset.add, t);
 });
+function imgErr(el){
+  const pic = el.closest(".pic"); el.remove(); if(!pic) return;
+  const n = pic.querySelectorAll(".slides img").length;
+  pic.querySelectorAll(".nav").forEach(b => b.hidden = n < 2);
+  const d = pic.querySelector(".dots");
+  if(d) d.innerHTML = n > 1 ? Array.from({length:n},(_,i)=>`<i class="${i?"":"on"}"></i>`).join("") : "";
+}
+$("grid").addEventListener("scroll", e => {
+  const sl = e.target; if(!sl.classList || !sl.classList.contains("slides")) return;
+  const i = Math.round(sl.scrollLeft / sl.clientWidth);
+  sl.parentElement.querySelectorAll(".dots i").forEach((d,k) => d.classList.toggle("on", k === i));
+}, true);
 function refresh(id){ $("p"+id).outerHTML = cardHTML(find(id)); }
 
 /* ব্যাগ */
