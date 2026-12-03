@@ -96,7 +96,7 @@ const PRODUCTS = [
     // ▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼
     images: [
       "images/1688932222_L_13.jpeg",
-      "images/",
+      "images/1688932222_L_11.jpeg",
       "images/",
       // "images/ছবির-নাম-এখানে.jpeg",
       // "images/ছবির-নাম-এখানে.jpeg",
