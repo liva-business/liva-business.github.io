@@ -11,6 +11,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, serverTimestamp,
+  collection, onSnapshot, runTransaction,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 
@@ -57,6 +58,28 @@ if (configured) {
         updated: serverTimestamp(),
       }),
   };
+
+  // স্টক কমানো: অর্ডার সফল হলে প্রতিটি পণ্যের সংখ্যা কমে যায়
+  window.LivaAuth.reduceStock = async (list) => {
+    for (const it of list) {
+      const ref = doc(db, "stock", "p" + it.id);
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        const current = snap.exists() ? snap.data().count : it.initial;
+        tx.set(ref, { count: Math.max(0, current - it.qty) });
+      });
+    }
+  };
+
+  // স্টকের সংখ্যা সরাসরি (লাইভ) সাইটে পাঠানো হয়
+  onSnapshot(collection(db, "stock"), (snap) => {
+    const map = {};
+    snap.forEach((d) => {
+      const c = d.data().count;
+      if (Number.isInteger(c)) map[d.id] = c;
+    });
+    window.dispatchEvent(new CustomEvent("liva-stock", { detail: map }));
+  }, () => {});
 
   // লগইন/লগআউট হলেই সাইটকে জানানো হয়
   onAuthStateChanged(auth, (u) => {
