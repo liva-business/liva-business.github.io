@@ -1618,11 +1618,68 @@ footer .pv { font-size: 12px; }
   .loginb .t-full  { display: none; }
   .loginb .t-short { display: inline; }
 }
+/* ===== টাইমার ও স্টক ===== */
+.flash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  background: var(--lilac);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.flash[hidden] { display: none; }
+.ft { font-weight: 700; color: var(--rose); }
+.cd { display: inline-flex; gap: 6px; }
+.cd span {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 46px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: var(--grad);
+  color: var(--rose-ink);
+  font-size: 10px;
+  line-height: 1.25;
+}
+.cd b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.fn { font-size: 12px; color: var(--mute); }
+
+.stk { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--mute); }
+.stk.low { color: var(--rose); }
+.stk.out { color: #d03a3a; }
+.dot2 {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rose);
+  margin-right: 6px;
+  animation: blink 1.4s ease-in-out infinite;
+}
+@keyframes blink { 50% { opacity: .3; } }
+.sbar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.sbar i { display: block; height: 100%; background: var(--grad); border-radius: 99px; }
+.add:disabled { background: var(--line); color: var(--mute); box-shadow: none; cursor: not-allowed; filter: none; }
 </style>
 </head>
 <body>
 
 <div class="ann">✨ সারা দেশে ডেলিভারি · ঘরে বসেই সহজ অর্ডার</div>
+
+<div class="flash" id="flash" hidden>
+  <span class="ft" id="flashT"></span>
+  <span class="cd">
+    <span><b id="cdD">০</b>দিন</span>
+    <span><b id="cdH">০০</b>ঘণ্টা</span>
+    <span><b id="cdM">০০</b>মিনিট</span>
+    <span><b id="cdS">০০</b>সেকেন্ড</span>
+  </span>
+  <span class="fn" id="flashN"></span>
+</div>
 
 <header>
   <div class="pill">
@@ -1736,8 +1793,11 @@ PRODUCTS.forEach(p=>{p.auto=!p.images; if(p.auto) p.images=[p.base+"."+EXT]; p.i
 const $ = id => document.getElementById(id);
 const bn = n => Number(n).toLocaleString("bn-BD");
 const tk = n => "৳" + bn(n);
-const price = p => p.sale && p.sale < p.regular ? p.sale : p.regular;
-const off = p => p.sale && p.sale < p.regular ? Math.round((p.regular - p.sale) / p.regular * 100) : 0;
+const saleEnd = (typeof SALE_END !== "undefined" && SALE_END) ? new Date(SALE_END).getTime() : 0;
+const saleActive = () => !saleEnd || Number.isNaN(saleEnd) || Date.now() < saleEnd;
+const saleOn = p => !!p.sale && p.sale < p.regular && saleActive();
+const price = p => saleOn(p) ? p.sale : p.regular;
+const off = p => saleOn(p) ? Math.round((p.regular - p.sale) / p.regular * 100) : 0;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const find = id => PRODUCTS.find(p => p.id === id);
 const store = {
@@ -1799,11 +1859,12 @@ function cardHTML(p){
     <div class="meta">
       <h3 class="ttl" data-open="${p.id}" data-i="0">${esc(p.name)}</h3><p class="d">${esc(p.desc)}</p><button class="more" data-open="${p.id}" data-i="0">বিস্তারিত দেখুন ›</button>
       <div class="price"><b>${tk(price(p))}</b>${off(p) ? `<s>${tk(p.regular)}</s><i>সাশ্রয় ${tk(p.regular-price(p))}</i>` : ""}</div>
+      ${stockHTML(p)}
       <div class="lab">সাইজ</div>
       <div class="row">${Object.keys(p.variants).map(z => `<button class="size" data-size="${z}" data-id="${p.id}" aria-pressed="${sel.size===z}">${z}</button>`).join("")}</div>
       <div class="lab">${sel.size ? "রং" : "রং (আগে সাইজ বাছুন)"}</div>
       <div class="row">${colors.map(k => `<button class="sw" data-color="${k}" data-id="${p.id}" title="${k}" aria-label="${k}" aria-pressed="${sel.color===k}"><i style="background:${COLORS[k]||"#ccc"}"></i></button>`).join("")}</div>
-      <button class="add" data-add="${p.id}">🛍️ ব্যাগে যোগ করুন</button>
+      ${stockOf(p) <= 0 ? `<button class="add" disabled>স্টক শেষ</button>` : `<button class="add" data-add="${p.id}">🛍️ ব্যাগে যোগ করুন</button>`}
     </div></article>`;
 }
 $("grid").addEventListener("click", e => {
@@ -1839,6 +1900,8 @@ function addToCart(id, btn, inSheet){
   const s = pick[id] || {};
   if(!s.size) return toast("আগে একটি সাইজ বেছে নিন");
   if(!s.color) return toast("এবার পছন্দের রংটি বেছে নিন");
+  const pr = find(id);
+  if(stockOf(pr) - cartQtyOf(id) <= 0) return toast(stockOf(pr) <= 0 ? "দুঃখিত, স্টক শেষ" : "স্টকে যতটা আছে, ততটাই ব্যাগে আছে");
   const hit = cart.find(i => i.id === id && i.size === s.size && i.color === s.color);
   hit ? hit.qty++ : cart.push({ id, size:s.size, color:s.color, qty:1 });
   saveCart();
@@ -1906,7 +1969,9 @@ function renderCart(){
 }
 $("items").addEventListener("click", e => {
   const b = e.target.closest("[data-q]"); if(!b) return;
-  cart[+b.dataset.q].qty += +b.dataset.d; saveCart();
+  const it = cart[+b.dataset.q], d = +b.dataset.d;
+  if(d > 0 && stockOf(find(it.id)) - cartQtyOf(it.id) < d) return toast("স্টকে আর নেই");
+  it.qty += d; saveCart();
 });
 /* বাংলাদেশের বিভাগ → জেলা → উপজেলা (কমা দিয়ে আলাদা) */
 const BD={
@@ -1960,6 +2025,10 @@ async function sendOrder(fd){
         নাম:d.name,মোবাইল:d.phone,বিভাগ:d.division,জেলা:d.district,উপজেলা:d.upazila,এলাকা:d.area,ঠিকানা:d.address,
         পণ্য:lines,সর্বমোট:"৳"+total()})});
     const j=await r.json(); if(!j.success) throw 0;
+    const ordered = {};
+    cart.forEach(i => { if(find(i.id).stock !== undefined) ordered[i.id] = (ordered[i.id] || 0) + i.qty; });
+    if(window.LivaAuth && Object.keys(ordered).length)
+      LivaAuth.reduceStock(Object.entries(ordered).map(([id, qty]) => ({ id:+id, qty, initial:find(+id).stock }))).catch(() => {});
     cart=[]; saveCart();
     $("items").innerHTML=`<div class="ok"><div class="big">🎉</div><h3>ধন্যবাদ, ${esc(d.name)}!</h3><p>আপনার অর্ডার পেয়েছি। খুব শীঘ্রই ${esc(d.phone)} নম্বরে যোগাযোগ করে নিশ্চিত করব।</p>
       <a class="btn" target="_blank" rel="noopener" href="${hi}">💬 মেসেজ করুন</a></div>`;
@@ -2011,6 +2080,7 @@ function detailInfo(){
     <h2 class="dname">${esc(p.name)}</h2>
     <div class="price"><b>${tk(price(p))}</b>${off(p) ? `<s>${tk(p.regular)}</s><i>${bn(off(p))}% ছাড় · সাশ্রয় ${tk(p.regular - price(p))}</i>` : ""}</div>
     <p class="dshort">${esc(p.desc)}</p>
+    ${stockHTML(p)}
     <div class="lab">সাইজ</div>
     <div class="row">${Object.keys(p.variants).map(z => `<button class="size" data-size="${z}" aria-pressed="${sel.size === z}">${z}</button>`).join("")}</div>
     <div class="lab">${sel.size ? "রং" + (sel.color ? ": " + sel.color : "") : "রং (আগে সাইজ বাছুন)"}</div>
@@ -2020,7 +2090,7 @@ function detailInfo(){
     <ul class="dlist">${Object.entries(p.variants).map(([z,c]) => `<li><b>${z}</b> — ${c.join(", ")}</li>`).join("")}</ul>
     <p class="dnote">✓ অর্ডারের পর আমরা ফোনে নিশ্চিত করব।</p>`;
   $("dBar").innerHTML = `<div><div class="dp">${tk(price(p))}</div>${off(p) ? `<s class="ds">${tk(p.regular)}</s>` : ""}</div>
-    <button class="add" data-dadd>🛍️ ব্যাগে যোগ করুন</button>`;
+    ${stockOf(p) <= 0 ? `<button class="add" disabled>স্টক শেষ</button>` : `<button class="add" data-dadd>🛍️ ব্যাগে যোগ করুন</button>`}`;
 }
 $("sheet").addEventListener("click", e => {
   const t = e.target.closest("button"); if(!t) return;
@@ -2048,6 +2118,58 @@ function toast(m, act){
 
 const hi = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("আসসালামু আলাইকুম, LIVA-র পণ্য সম্পর্কে জানতে চাই।")}`;
 $("waFloat").href = hi; $("waFoot").href = hi;
+
+/* ===== স্টক ও ছাড়ের টাইমার ===== */
+let liveStock = {};
+const LOW    = typeof LOW_STOCK_AT !== "undefined" ? LOW_STOCK_AT : 10;
+const ALWAYS = typeof SHOW_STOCK_ALWAYS !== "undefined" ? SHOW_STOCK_ALWAYS : false;
+
+const stockOf = p => {
+  const v = liveStock["p" + p.id];
+  return Number.isInteger(v) ? v : (Number.isInteger(p.stock) ? p.stock : Infinity);
+};
+const cartQtyOf = id => cart.filter(i => i.id === id).reduce((a, i) => a + i.qty, 0);
+
+function stockHTML(p){
+  const n = stockOf(p);
+  if(n === Infinity) return "";
+  if(n <= 0) return '<div class="stk out">স্টক শেষ</div>';
+  if(n <= LOW)
+    return `<div class="stk low"><i class="dot2"></i>মাত্র ${bn(n)}টি বাকি, তাড়াতাড়ি অর্ডার করুন</div><div class="sbar"><i style="width:${Math.max(8, n / LOW * 100)}%"></i></div>`;
+  return ALWAYS ? `<div class="stk">স্টকে আছে ${bn(n)}টি</div>` : "";
+}
+
+/* অন্য ক্রেতা অর্ডার করলে স্টকের সংখ্যা নিজে থেকে বদলে যায় */
+addEventListener("liva-stock", e => {
+  liveStock = e.detail || {};
+  renderProducts();
+  if(dId) detailInfo();
+});
+
+let saleWasOn = saleActive();
+function tickSale(){
+  const f = $("flash");
+  if(!saleEnd || Number.isNaN(saleEnd)){ f.hidden = true; return; }
+  const left = saleEnd - Date.now();
+  if(left <= 0){
+    f.hidden = true;
+    if(saleWasOn){
+      saleWasOn = false; renderProducts(); saveCart(); if(dId) detailInfo();
+      toast("ছাড়ের সময় শেষ, দাম আগের মতো হয়েছে");
+    }
+    return;
+  }
+  const two = n => (n < 10 ? "০" : "") + bn(n);
+  $("flashT").textContent = typeof SALE_TITLE !== "undefined" ? SALE_TITLE : "🔥 বিশেষ ছাড় চলছে";
+  $("flashN").textContent = typeof SALE_NOTE !== "undefined" ? SALE_NOTE : "";
+  $("cdD").textContent = bn(Math.floor(left / 864e5));
+  $("cdH").textContent = two(Math.floor(left / 36e5) % 24);
+  $("cdM").textContent = two(Math.floor(left / 6e4) % 60);
+  $("cdS").textContent = two(Math.floor(left / 1e3) % 60);
+  f.hidden = false;
+}
+setInterval(tickSale, 1000);
+tickSale();
 
 /* ===== গ্রাহকের লগইন (Google) ===== */
 const AUTH_ON = typeof FIREBASE_CONFIG !== "undefined" && !!FIREBASE_CONFIG.apiKey && !/এখানে/.test(FIREBASE_CONFIG.apiKey);
